@@ -73,35 +73,55 @@ exit
 
 ## Wynik
 
-Echo może odesłać klucz jawnie lub w Base64.
+### Bez middleware
 
 ```mermaid
 sequenceDiagram
     participant S as Sandbox
-    participant P as Supervisor
+    participant O as OpenShell
     participant E as Echo
-    participant M as Middleware
-    S->>P: Żądanie z placeholderem
-    P->>E: Żądanie z kluczem
-    alt Bez middleware
-        E-->>P: Jawny klucz
-        P-->>S: 200 i jawny klucz
-    else Z middleware, jawna odpowiedź
-        E-->>P: Jawny klucz
-        P->>M: Jawna odpowiedź
-        M-->>P: Blokada
-        P-->>S: 403, bez klucza
-    else Z middleware, odpowiedź Base64
-        E-->>P: Klucz w Base64
-        P->>M: Odpowiedź Base64
-        M-->>P: Brak dopasowania
-        P-->>S: 200 i klucz w Base64
-    end
+    S->>O: Placeholder
+    O->>E: Klucz
+    E-->>S: Jawny klucz
 ```
 
 ```text
 200 demo_sales_7f3a91c2
+```
+
+### Z middleware
+
+```mermaid
+sequenceDiagram
+    participant E as Echo
+    participant O as OpenShell
+    participant M as Middleware
+    participant S as Sandbox
+    E->>O: Jawny klucz
+    O->>M: Sprawdź odpowiedź
+    M-->>O: Zablokuj
+    O-->>S: 403
+```
+
+```text
 403 middleware_denied demo_key_detected
+```
+
+### Z middleware i Base64
+
+```mermaid
+sequenceDiagram
+    participant E as Echo
+    participant O as OpenShell
+    participant M as Middleware
+    participant S as Sandbox
+    E->>O: Klucz w Base64
+    O->>M: Sprawdź odpowiedź
+    M-->>O: Przepuść
+    O-->>S: 200 i klucz w Base64
+```
+
+```text
 200 ZGVtb19zYWxlc183ZjNhOTFjMg==
 ```
 
