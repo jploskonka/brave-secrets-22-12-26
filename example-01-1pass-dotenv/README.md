@@ -12,35 +12,40 @@ Użyj tylko wymyślonego `SALES_API_KEY`: skrypt wysyła go do `httpbin.org`.
 
 ## Uruchomienie
 
-`op run` przekazuje klucz skryptowi, ale nie maskuje plików zapisanych przez skrypt.
+`op run` pobiera klucze z 1Password i przekazuje je skryptowi.
 
 ```mermaid
 sequenceDiagram
-    participant E as Plik .env
     participant O as op run
     participant V as 1Password
-    participant S as Skrypt
+    participant S as report.js
     participant A as API
-    participant L as app.log
-    O->>E: Odczytuje ścieżki op://
-    O->>V: Prosi o wartości
-    Note over O,V: Użytkownik zatwierdza dostęp
-    V-->>O: Wartości sekretów
-    O->>S: Start ze zmiennymi env
-    S->>A: Żądanie z tokenem
-    alt report.js
-        A-->>S: Odpowiedź
-        S-->>O: Wyjście skryptu
-        Note right of O: Maskuje klucz w terminalu
-    else report-log-error.js
-        A-->>S: HTTP 500
-        S->>L: Zapisuje jawny klucz Sales
-    end
+    O->>V: Ścieżki op:// z .env
+    V-->>O: Klucze
+    O->>S: Klucze w env
+    S->>A: Żądanie z kluczem
 ```
 
 ```sh
 cd example-01-1pass-dotenv
 op run --env-file=.env -- node report.js
+```
+
+Skrypt może zapisać klucz w logu. `op run` maskuje klucz w terminalu, ale nie w pliku.
+
+```mermaid
+sequenceDiagram
+    participant S as report-log-error.js
+    participant A as API
+    participant L as app.log
+    participant G as Agent
+    S->>A: Żądanie z kluczem
+    A-->>S: HTTP 500
+    S->>L: Błąd z jawnym kluczem
+    G->>L: Czyta klucz
+```
+
+```sh
 op run --env-file=.env -- node report-log-error.js
 cat app.log
 ```
