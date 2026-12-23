@@ -2,6 +2,23 @@
 
 Zobaczysz, jak agent liczy wczorajsze zamówienia, choć nie zna hasła do bazy.
 
+Proxy łączy dwie sieci Compose.
+
+```mermaid
+flowchart LR
+    subgraph agentNet["Prywatna sieć agent"]
+        A["Agent<br/>session token"]
+    end
+    P["Proxy<br/>proxy token"]
+    subgraph defaultNet["Sieć default"]
+        I["Infisical<br/>hasło usługi orders"]
+        D["PostgreSQL<br/>baza orders"]
+    end
+    A -->|Połączenie przez sieć agent| P
+    P -->|API przez sieć default| I
+    P -->|SQL przez sieć default| D
+```
+
 ## Przygotowanie
 
 Potrzebujesz uruchomionego Dockera z Compose oraz shella Bash lub Zsh. Nie potrzebujesz konta w chmurze Infisical: utworzysz konto w lokalnym panelu.
@@ -41,6 +58,30 @@ Polecenia przygotowania wykonuj w Bash lub Zsh na swoim komputerze. Tokeny wklej
 Tokeny są zapisane tylko w istniejących kontenerach. Jeśli odtwarzasz proxy, podaj token ponownie w kroku 7; jeśli odtwarzasz agenta, zrób to w kroku 13. Gdy nie masz tokenu proxy, wygeneruj nowy w panelu. Po 8 godzinach ponownie wybierz **Create session** (krok 12) i powtórz krok 13.
 
 ## Uruchomienie
+
+Agent wysyła SQL przez tunel, a proxy loguje się do bazy.
+
+```mermaid
+sequenceDiagram
+    participant A as psql agenta
+    participant C as connect
+    participant P as Proxy
+    participant I as Infisical
+    participant D as PostgreSQL
+    A->>C: Otwiera połączenie bez hasła
+    C->>P: Tunel TLS z session tokenem
+    opt Brak aktualnych danych w cache proxy
+        P->>I: Pobiera dostęp dla session
+        I-->>P: Dozwolone usługi i hasło
+    end
+    P->>D: Loguje się jako orders_reader
+    A->>C: Wysyła SQL
+    C->>P: Przekazuje SQL
+    P->>D: Wykonuje zapytanie
+    D-->>P: Wynik
+    P-->>C: Wynik bez hasła
+    C-->>A: Wynik
+```
 
 W Bash lub Zsh na swoim komputerze, w katalogu `example-03-infisical`, otwórz shell agenta:
 

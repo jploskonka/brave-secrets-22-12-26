@@ -3,8 +3,8 @@ FROM node:24.24.0-bookworm-slim AS app
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
-ADD --checksum=sha256:60f28ee9dc846d41152f4db7e82a439c78d024786efaceb464900d1d1ad129ad https://raw.githubusercontent.com/ai-openshell/openshell/152c59d3178039e3fbb4a5595f9fff7216a6be92/proto/extension.proto .
-ADD --checksum=sha256:62716896a688dafce2b221624d6e603379226e09dfc78dfc3417f614d46cd559 https://raw.githubusercontent.com/ai-openshell/openshell/152c59d3178039e3fbb4a5595f9fff7216a6be92/proto/supervisor_middleware.proto .
+ADD --chmod=644 --checksum=sha256:60f28ee9dc846d41152f4db7e82a439c78d024786efaceb464900d1d1ad129ad https://raw.githubusercontent.com/ai-openshell/openshell/152c59d3178039e3fbb4a5595f9fff7216a6be92/proto/extension.proto .
+ADD --chmod=644 --checksum=sha256:62716896a688dafce2b221624d6e603379226e09dfc78dfc3417f614d46cd559 https://raw.githubusercontent.com/ai-openshell/openshell/152c59d3178039e3fbb4a5595f9fff7216a6be92/proto/supervisor_middleware.proto .
 COPY echo.js filter.js ./
 
 FROM app AS gateway-arm64

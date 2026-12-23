@@ -32,6 +32,25 @@ Zobaczysz odpowiedź GitHub `200` dla niepublicznego repozytorium i placeholder 
 
 ## Uruchomienie
 
+Token dodaje supervisor, poza sandboxem.
+
+```mermaid
+sequenceDiagram
+    participant V as 1Password
+    participant G as Gateway
+    participant S as Sandbox
+    participant P as Supervisor
+    participant A as api.github.com
+    V->>G: Token dla providera
+    G-->>P: Token i zasady providera
+    P-->>S: Placeholder w env
+    S->>P: Żądanie HTTPS z placeholderem
+    P->>A: Żądanie HTTPS z tokenem
+    A-->>P: Odpowiedź
+    P-->>S: Odpowiedź
+    Note over S: app.log zawiera tylko placeholder
+```
+
 ```sh
 openshell sandbox create --from node:24.24.0-bookworm-slim --provider op-dev-demo --upload ./report.js --no-keep
 # W shellu sandboxa:
@@ -66,6 +85,23 @@ PostgreSQL to usługa zewnętrzna tak jak GitHub, ale używa własnego protokoł
    ```
 
 ### Uruchomienie
+
+Supervisor przepuszcza połączenie TCP, ale nie podmienia hasła PostgreSQL.
+
+```mermaid
+sequenceDiagram
+    participant S as psql w sandboxie
+    participant P as Supervisor
+    participant D as PostgreSQL
+    S->>P: Uwierzytelnianie z placeholderem
+    P->>D: Przekazuje ruch bez podmiany
+    D-->>P: Odrzuca logowanie
+    P-->>S: Błąd hasła
+    S->>P: Uwierzytelnianie z fikcyjnym hasłem
+    P->>D: Przekazuje ruch bez podmiany
+    D-->>P: Przyjmuje logowanie
+    P-->>S: Połączenie działa
+```
 
 ```sh
 openshell sandbox create --from postgres:18.4-alpine --provider postgres-demo --no-keep

@@ -12,6 +12,32 @@ Użyj tylko wymyślonego `SALES_API_KEY`: skrypt wysyła go do `httpbin.org`.
 
 ## Uruchomienie
 
+`op run` przekazuje klucz skryptowi, ale nie maskuje plików zapisanych przez skrypt.
+
+```mermaid
+sequenceDiagram
+    participant E as Plik .env
+    participant O as op run
+    participant V as 1Password
+    participant S as Skrypt
+    participant A as API
+    participant L as app.log
+    O->>E: Odczytuje ścieżki op://
+    O->>V: Prosi o wartości
+    Note over O,V: Użytkownik zatwierdza dostęp
+    V-->>O: Wartości sekretów
+    O->>S: Start ze zmiennymi env
+    S->>A: Żądanie z tokenem
+    alt report.js
+        A-->>S: Odpowiedź
+        S-->>O: Wyjście skryptu
+        Note right of O: Maskuje klucz w terminalu
+    else report-log-error.js
+        A-->>S: HTTP 500
+        S->>L: Zapisuje jawny klucz Sales
+    end
+```
+
 ```sh
 cd example-01-1pass-dotenv
 op run --env-file=.env -- node report.js

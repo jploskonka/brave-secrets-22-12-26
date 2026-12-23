@@ -2,6 +2,17 @@
 
 Zobaczysz, że usługa może odesłać fikcyjny klucz, a middleware, który filtruje odpowiedzi, może zablokować taką odpowiedź.
 
+Gateway przygotowuje sandbox, a supervisor obsługuje jego ruch.
+
+```mermaid
+flowchart TD
+    G["Gateway"] -->|Tworzy i konfiguruje| S["Sandbox"]
+    G -->|Zasady i dane providera| P["Supervisor OpenShell"]
+    S <-->|Żądanie i wynik| P
+    P <-->|Żądanie z kluczem i odpowiedź| E["Echo"]
+    P <-->|Opcjonalne sprawdzenie odpowiedzi| M["Middleware"]
+```
+
 ## Przygotowanie
 
 Uruchom Docker Desktop i w terminalu hosta przejdź z katalogu repozytorium do przykładu.
@@ -61,6 +72,32 @@ exit
 ```
 
 ## Wynik
+
+Echo może odesłać klucz jawnie lub w Base64.
+
+```mermaid
+sequenceDiagram
+    participant S as Sandbox
+    participant P as Supervisor
+    participant E as Echo
+    participant M as Middleware
+    S->>P: Żądanie z placeholderem
+    P->>E: Żądanie z kluczem
+    alt Bez middleware
+        E-->>P: Jawny klucz
+        P-->>S: 200 i jawny klucz
+    else Z middleware, jawna odpowiedź
+        E-->>P: Jawny klucz
+        P->>M: Jawna odpowiedź
+        M-->>P: Blokada
+        P-->>S: 403, bez klucza
+    else Z middleware, odpowiedź Base64
+        E-->>P: Klucz w Base64
+        P->>M: Odpowiedź Base64
+        M-->>P: Brak dopasowania
+        P-->>S: 200 i klucz w Base64
+    end
+```
 
 ```text
 200 demo_sales_7f3a91c2
