@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!package*.json
+!echo.js
+!filter.js
+!openshell/
+!openshell/gateway.toml

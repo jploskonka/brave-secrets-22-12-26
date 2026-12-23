@@ -1,0 +1,9 @@
+id: github
+display_name: GitHub
+credentials:
+  - {name: api_token, env_vars: [GITHUB_TOKEN],
+     auth_style: bearer, header_name: authorization}
+endpoints:
+  - {host: api.github.com, port: 443, protocol: rest,
+     access: read-only, enforcement: enforce}
+binaries: [/usr/local/bin/node]

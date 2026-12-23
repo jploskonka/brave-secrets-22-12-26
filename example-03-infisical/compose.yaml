@@ -1,0 +1,80 @@
+services:
+  infisical:
+    image: infisical/infisical:v0.167.29
+    ports: ["127.0.0.1:${INFISICAL_PORT:-18080}:8080"]
+    environment:
+      SITE_URL: http://127.0.0.1:${INFISICAL_PORT:-18080}
+      ENCRYPTION_KEY: bG9jYWwtb25seS1pbmZpc2ljYWwtZGVtby1rZXkhISE=
+      AUTH_SECRET: local-only-infisical-demo-auth-secret
+      DB_CONNECTION_URI: postgresql://infisical:local-only-infisical@db:5432/infisical
+      REDIS_URL: redis://redis:6379
+      TELEMETRY_ENABLED: "false"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/api/status').then(r=>process.exit(r.ok?0:1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  db:
+    image: postgres:18.4-alpine
+    environment:
+      POSTGRES_USER: infisical
+      POSTGRES_PASSWORD: local-only-infisical
+      ORDERS_PASSWORD: local-only-orders
+    volumes:
+      - db:/var/lib/postgresql
+      - ./orders.sql:/docker-entrypoint-initdb.d/orders.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, infisical]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  redis:
+    image: redis:7.4.8-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  proxy:
+    profiles: [vault]
+    image: infisical/cli:0.46.3
+    command: [agent-vault, proxy, --telemetry=false]
+    environment:
+      INFISICAL_DOMAIN: http://infisical:8080
+      INFISICAL_AGENT_VAULT_PROXY_TOKEN:
+    networks: [default, agent]
+    depends_on:
+      infisical: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:17323/_agent-vault/ca"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  agent:
+    profiles: [vault]
+    build:
+      dockerfile_inline: |
+        FROM infisical/cli:0.46.3
+        RUN apk add --no-cache bash postgresql17-client
+        USER nobody
+    command: [agent-vault, run, --no-skills, --ca-file, /tmp/vault-ca.pem, --, infisical, agent-vault, connect, orders, --port, "52817"]
+    environment:
+      INFISICAL_AGENT_VAULT_PROXY_ADDRESS: proxy:17323
+      INFISICAL_AGENT_VAULT_SESSION_TOKEN:
+      INFISICAL_DISABLE_TELEMETRY: "1"
+      PS1: "agent$$ "
+    networks: [agent]
+
+networks:
+  agent:
+    internal: true
+
+volumes:
+  db:

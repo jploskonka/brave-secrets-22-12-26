@@ -1,0 +1,12 @@
+[openshell]
+version = 2
+
+[openshell.drivers.docker]
+supervisor_network_mode = "bridge"
+grpc_endpoint = "https://host.docker.internal:17674"
+
+[[openshell.supervisor.middleware]]
+name = "demo-filter"
+grpc_endpoint = "http://host.docker.internal:15051"
+allow_insecure_transport = true
+max_payload_bytes = 4194304

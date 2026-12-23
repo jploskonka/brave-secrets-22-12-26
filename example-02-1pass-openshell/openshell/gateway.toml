@@ -1,0 +1,5 @@
+[openshell]
+version = 2
+
+[openshell.drivers.docker]
+supervisor_network_mode = "bridge"

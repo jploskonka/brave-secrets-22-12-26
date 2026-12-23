@@ -1,0 +1,7 @@
+id: demo-echo
+display_name: Demo echo
+credentials:
+  - {name: key, env_vars: [ECHO_KEY], auth_style: bearer, header_name: authorization}
+endpoints:
+  - {host: host.docker.internal, port: 18084, protocol: rest, access: read-only, enforcement: enforce}
+binaries: [/usr/local/bin/node]

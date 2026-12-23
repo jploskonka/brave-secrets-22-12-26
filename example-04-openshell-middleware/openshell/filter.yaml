@@ -1,0 +1,7 @@
+version: 1
+network_middlewares:
+  demo-filter:
+    middleware: demo-filter
+    on_error: fail_closed
+    endpoints:
+      include: [host.docker.internal]

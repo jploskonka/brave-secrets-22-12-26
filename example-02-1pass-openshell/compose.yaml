@@ -1,0 +1,12 @@
+services:
+  postgres:
+    image: postgres:18.4-alpine
+    ports: ['127.0.0.1:15432:5432']
+    environment:
+      POSTGRES_PASSWORD: local-only-postgres
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+      interval: 1s
+      timeout: 2s
+      retries: 15

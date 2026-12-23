@@ -1,0 +1,8 @@
+id: postgres
+display_name: PostgreSQL
+credentials:
+  - {name: password, env_vars: [PGPASSWORD]}
+endpoints:
+  - {host: host.docker.internal, port: 15432, protocol: tcp,
+     allow_uninspected_credentials: true}
+binaries: [/usr/local/bin/psql]
