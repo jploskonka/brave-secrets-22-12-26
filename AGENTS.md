@@ -24,7 +24,7 @@ Before cleanup, say what the commands delete.
 
 Never open or print secret values. Inspect tracked filenames, code that reads configuration, `.gitignore`, and Compose or CI structure. Report only variable names, not values. Use filename-only searches first; inspect structure only where it can be read without exposing values.
 Do not open `.env` files, run `env` or `printenv`, or read logs that may contain keys. If needed, use a command such as `git grep -l -- 'process.env'` to find configuration readers without displaying matching lines.
-Map literal keys in `.env` to 01, HTTP API access to 02, database access to 03, and echoed keys in responses to 04.
+Map code that reads secrets from `.env` to 01, HTTP API access to 02, database access to 03, and echoed keys in responses to 04. Do not open `.env` to check; mark what you cannot verify.
 Give at most three proposals: `file:line`, risk, matching example, and what it does not solve. Change nothing until the user picks.
 
 State limits honestly. Demo passwords, keys, and gateway settings are for local use only. Never copy them into real projects.

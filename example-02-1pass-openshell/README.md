@@ -7,17 +7,20 @@ Zobaczysz odpowiedź GitHub `200` dla niepublicznego repozytorium i placeholder 
 1. Użyj własnego niepublicznego repozytorium GitHub i podaj jego adres API w linii `const url` w `report.js`. Skrypt pobiera dane repozytorium i zapisuje nagłówki żądania w `app.log`.
 2. Utwórz [własny token fine-grained](https://github.com/settings/personal-access-tokens/new) tylko dla tego repozytorium, z uprawnieniem **Metadata: Read-only**.
 3. Uruchom Docker Desktop. Jeśli shell nie znajduje poleceń OpenShell, zajrzyj do [instrukcji instalacji narzędzi](../README.md#przykłady).
-4. W katalogu przykładu uruchom gateway i zostaw terminal otwarty. `openshell/gateway.toml` to ustawienia OpenShell na tym komputerze, zwykle w `~/.config/openshell/`. Jeśli gateway już działa, pomiń ten krok.
+4. W pierwszym terminalu przejdź do katalogu przykładu, uruchom gateway i zostaw terminal otwarty. `openshell/gateway.toml` to ustawienia OpenShell na tym komputerze, zwykle w `~/.config/openshell/`. Jeśli gateway już działa, pomiń ten krok.
 
    ```sh
+   cd example-02-1pass-openshell
    test -f ~/.local/state/openshell/tls/ca.crt || openshell-gateway generate-certs --output-dir ~/.local/state/openshell/tls
    openshell-gateway --config openshell/gateway.toml
    ```
 
-5. W drugim terminalu zarejestruj lokalny gateway, jeśli nie jest jeszcze zarejestrowany.
+5. W drugim terminalu przejdź do katalogu przykładu. Zarejestruj lokalny gateway, jeśli nie jest jeszcze zarejestrowany, i wybierz go. Jeśli jest już zarejestrowany, pomiń tylko polecenie `gateway add`.
 
    ```sh
+   cd example-02-1pass-openshell
    openshell gateway add https://127.0.0.1:17670 --local --name openshell
+   openshell gateway select openshell
    ```
 
 6. W katalogu przykładu zaimportuj profile. `openshell/github.yaml` określa, którego klucza używa OpenShell, na jaki adres go wysyła i któremu programowi pozwala się połączyć.
@@ -28,7 +31,7 @@ Zobaczysz odpowiedź GitHub `200` dla niepublicznego repozytorium i placeholder 
 
 7. W [1Password → Settings → Developer](https://www.1password.dev/environments/nvidia-openshell.md) włącz **Provision OpenShell providers**.
 8. Na swoim koncie 1Password w **Developer → View Environments** utwórz własne Environment `GitHub Demo` i zapisz w nim swój token jako `GITHUB_TOKEN`. Nie musisz używać itemów z przykładu 01.
-9. Wybierz **Connect → OpenShell provider → Existing profile → github**, nazwij provider `op-dev-demo` i zatwierdź dostęp na czas pokazu.
+9. Wybierz **Connect → OpenShell provider → Existing profile → github**, nazwij provider `op-dev-demo` i zatwierdź dostęp.
 
 ## Uruchomienie
 
@@ -118,3 +121,15 @@ exit
 ### Wynik
 
 Pierwsze polecenie używa placeholdera z `PGPASSWORD` i kończy się błędem `password authentication failed`. Drugie używa fikcyjnego hasła i zwraca `1`, więc połączenie z bazą działa.
+
+## Sprzątanie
+
+1. W katalogu przykładu usuń provider `postgres-demo`, kontenery Compose i dane bazy w volume:
+
+   ```sh
+   openshell provider delete postgres-demo
+   docker compose down --volumes
+   ```
+
+2. W 1Password otwórz **Developer → View Environments → GitHub Demo**. W menu `…` wybierz **Delete workflow**, aby usunąć połączenie z providerem `op-dev-demo`.
+3. Jeśli gateway został uruchomiony na potrzeby tego przykładu, zatrzymaj go przez Ctrl+C w pierwszym terminalu.
